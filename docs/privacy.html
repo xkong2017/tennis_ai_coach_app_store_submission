@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy – SwingIQ: AI Tennis Coach</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0d0d0d;
+      color: #e0e0e0;
+      line-height: 1.7;
+      padding: 0 16px 64px;
+    }
+
+    header {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 0 32px;
+      border-bottom: 1px solid #222;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    header p {
+      margin-top: 8px;
+      color: #888;
+      font-size: 0.9rem;
+    }
+
+    .accent { color: #4ade80; }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding-top: 40px;
+    }
+
+    section { margin-bottom: 40px; }
+
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 12px;
+      padding-left: 12px;
+      border-left: 3px solid #4ade80;
+    }
+
+    p { margin-bottom: 12px; color: #ccc; }
+
+    ul {
+      padding-left: 20px;
+      margin-bottom: 12px;
+      color: #ccc;
+    }
+
+    ul li { margin-bottom: 6px; }
+
+    .callout {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+
+    .callout strong { color: #4ade80; }
+
+    a { color: #4ade80; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    footer {
+      max-width: 720px;
+      margin: 48px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid #222;
+      color: #555;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><span class="accent">AI</span> Tennis Coach</h1>
+  <p>Privacy Policy &nbsp;·&nbsp; Effective date: June 16, 2026 &nbsp;·&nbsp; Last updated: June 16, 2026</p>
+</header>
+
+<main>
+
+  <section>
+    <h2>Overview</h2>
+    <p>
+      SwingIQ: AI Tennis Coach ("the app", "we", "us") is a stroke-analysis tool that runs entirely on your device.
+      Your video is never uploaded to a server. All biomechanical analysis happens on-device using Apple's
+      Vision framework, and your coaching reports are stored locally — or optionally in your own private
+      iCloud account.
+    </p>
+    <div class="callout">
+      <strong>Short version:</strong> we do not collect your video, we do not sell your data,
+      and we do not run any third-party advertising or tracking SDK.
+    </div>
+  </section>
+
+  <section>
+    <h2>Data we process on your device</h2>
+    <p>When you analyse a stroke, the following processing happens entirely on your iPhone:</p>
+    <ul>
+      <li><strong>Video clip</strong> — sampled at 4 frames per second. Raw frames are discarded after analysis. The trimmed clip may be saved to app storage at your option for later review, and is never transmitted.</li>
+      <li><strong>Pose skeleton data</strong> — joint coordinates (x, y, confidence) for up to 15 body joints per frame, extracted by Apple Vision (<code>VNDetectHumanBodyPoseRequest</code>). These coordinates are used to compute angles and are not stored beyond the coaching session.</li>
+      <li><strong>Biomechanical metrics</strong> — elbow angle, knee flexion, trunk rotation, swing path angle, and others. Stored as part of your coaching report on-device.</li>
+      <li><strong>Contact frame snapshot</strong> — joint positions at the moment of ball contact, saved with the report for the skeleton overlay in the UI.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Data stored on your device</h2>
+    <p>
+      Coaching reports (structured JSON) are saved to your device's local storage
+      (<code>Documents/sessions.json</code>). Reports contain biomechanical metrics, coaching
+      recommendations, and the contact-frame skeleton — no raw video frames.
+    </p>
+    <p>
+      Video clips are optionally retained at <code>Documents/videos/</code> for in-app playback.
+      You can delete any session — including its video — at any time from the Progress tab.
+      The app automatically prunes older clips when storage exceeds 2 GB.
+    </p>
+  </section>
+
+  <section>
+    <h2>iCloud sync (optional)</h2>
+    <p>
+      If you are signed in to iCloud on your device, the app may sync your session history across
+      your devices using <strong>iCloud Key-Value Storage</strong> (Apple's CloudKit). This means
+      your coaching reports are stored in your personal iCloud account — controlled by Apple's
+      privacy policies — and are not accessible to us.
+    </p>
+    <p>
+      You can disable iCloud sync at any time in iOS Settings → Apple Account → iCloud → Tennis Coach AI.
+    </p>
+  </section>
+
+  <section>
+    <h2>Sign in with Apple (optional)</h2>
+    <p>
+      The app supports Sign in with Apple as an optional account feature. If you use it:
+    </p>
+    <ul>
+      <li>Apple authenticates you and provides only a stable anonymous user identifier.</li>
+      <li>You may choose to hide your email address; we never see it if you do.</li>
+      <li>We do not store Sign in with Apple credentials on any server — the identifier is used locally only.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Purchases and subscriptions</h2>
+    <p>
+      Pro subscription purchases are handled entirely by Apple's App Store (StoreKit 2).
+      We never receive your payment information. Apple's standard privacy practices apply to
+      all purchase transactions.
+    </p>
+  </section>
+
+  <section>
+    <h2>Diagnostics and performance (Apple MetricKit)</h2>
+    <p>
+      The app uses Apple's MetricKit framework to collect on-device performance diagnostics
+      (CPU usage, memory, hang rate). This data is aggregated by Apple and shared with developers
+      in anonymised form through Xcode Organizer. We receive no individually identifiable information.
+      You can opt out of sharing diagnostics in iOS Settings → Privacy & Security → Analytics & Improvements.
+    </p>
+  </section>
+
+  <section>
+    <h2>Camera and photo library</h2>
+    <p>
+      The app requests access to your camera to record strokes and to your photo library to pick
+      existing videos. Neither the camera feed nor library contents are transmitted off your device.
+      You can revoke these permissions at any time in iOS Settings → Privacy & Security.
+    </p>
+  </section>
+
+  <section>
+    <h2>What we do not do</h2>
+    <ul>
+      <li>We do not upload your video or pose data to any server.</li>
+      <li>We do not run any third-party advertising, analytics, or tracking SDK (no Firebase, Amplitude, Meta Pixel, etc.).</li>
+      <li>We do not sell or share your data with any third party.</li>
+      <li>We do not use your data to train machine learning models.</li>
+      <li>We do not track your location.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Children's privacy</h2>
+    <p>
+      The app does not knowingly collect personal information from children under 13. The app is
+      rated 4+ on the App Store and contains no age-gated content.
+    </p>
+  </section>
+
+  <section>
+    <h2>Data retention and deletion</h2>
+    <p>
+      All data is held on your device (and optionally in your personal iCloud account). To delete
+      all app data, delete the app from your iPhone. To remove iCloud data, go to iOS Settings →
+      Apple Account → iCloud → Manage Account Storage → Tennis Coach AI → Delete Data.
+    </p>
+    <p>
+      Individual sessions can be swiped to delete in the Progress tab at any time.
+    </p>
+  </section>
+
+  <section>
+    <h2>Changes to this policy</h2>
+    <p>
+      If we make material changes, we will update the "Last updated" date at the top of this page
+      and note the change in the app's release notes. Continued use of the app after changes
+      constitutes acceptance of the updated policy.
+    </p>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p>
+      Questions or requests regarding your data:<br />
+      <a href="mailto:xckong42@gmail.com">xckong42@gmail.com</a>
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <p>SwingIQ: AI Tennis Coach &nbsp;·&nbsp; &copy; 2026 &nbsp;·&nbsp; All analysis runs on your device.</p>
+</footer>
+
+</body>
+</html>
