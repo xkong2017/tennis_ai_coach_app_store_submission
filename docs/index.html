@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwingIQ — AI Tennis Coach</title>
+  <meta name="description" content="SwingIQ analyzes your tennis strokes with AI-powered biomechanical feedback. Record, analyze, improve." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0d;
+      --surface: #141414;
+      --surface2: #1a1a1a;
+      --border: #2a2a2a;
+      --green: #4ade80;
+      --blue: #60a5fa;
+      --yellow: #facc15;
+      --red: #f87171;
+      --text: #e0e0e0;
+      --muted: #888;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(13,13,13,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 1.25rem; font-weight: 700; color: #fff;
+      text-decoration: none;
+    }
+    .nav-brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-links { display: flex; gap: 24px; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--green); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 120px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background: radial-gradient(circle at 30% 50%, rgba(74,222,128,0.06) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 50%, rgba(96,165,250,0.04) 0%, transparent 50%);
+      animation: glow 8s ease-in-out infinite alternate;
+    }
+    @keyframes glow {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(-2%, 2%); }
+    }
+    .hero-content {
+      max-width: 1200px; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+      align-items: center; position: relative; z-index: 1;
+    }
+    .hero-text h1 {
+      font-size: 3.5rem; font-weight: 800; line-height: 1.1;
+      color: #fff; margin-bottom: 20px;
+    }
+    .hero-text h1 span { color: var(--green); }
+    .hero-text p {
+      font-size: 1.2rem; color: var(--muted); margin-bottom: 32px;
+      max-width: 480px;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--green); color: #000; font-weight: 700;
+      padding: 16px 32px; border-radius: 14px; text-decoration: none;
+      font-size: 1.05rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .hero-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(74,222,128,0.3);
+    }
+    .hero-cta img { width: 22px; height: 22px; }
+    .hero-phone {
+      display: flex; justify-content: center; align-items: center;
+    }
+    .phone-frame {
+      width: 280px;
+      background: #000; border-radius: 40px; padding: 12px;
+      border: 2px solid #333;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 60px rgba(74,222,128,0.08);
+    }
+    .phone-frame img {
+      width: 100%; border-radius: 30px; display: block;
+    }
+
+    /* STATS BAR */
+    .stats-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 24px;
+    }
+    .stats-inner {
+      max-width: 900px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 2rem; font-weight: 800; color: var(--green);
+    }
+    .stat-label { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+    /* FEATURES */
+    .features {
+      max-width: 1100px; margin: 0 auto;
+      padding: 100px 24px;
+    }
+    .section-header {
+      text-align: center; margin-bottom: 60px;
+    }
+    .section-header h2 {
+      font-size: 2.5rem; font-weight: 800; color: #fff; margin-bottom: 12px;
+    }
+    .section-header p { color: var(--muted); font-size: 1.1rem; }
+
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    .feature-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .feature-card:hover {
+      border-color: var(--green);
+      transform: translateY(-4px);
+    }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 16px;
+    }
+    .feature-card h3 {
+      font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 8px;
+    }
+    .feature-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+
+    /* DEMO */
+    .demo {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 100px 24px;
+    }
+    .demo-inner {
+      max-width: 1000px; margin: 0 auto;
+    }
+    .slideshow {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 48px;
+    }
+    .slide {
+      display: none;
+      padding: 60px 48px;
+      min-height: 420px;
+      align-items: center;
+      gap: 48px;
+    }
+    .slide.active { display: grid; grid-template-columns: 1fr 1fr; }
+    .slide-visual {
+      display: flex; align-items: center; justify-content: center;
+    }
+    .slide-mockup {
+      width: 100%; max-width: 320px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+    }
+    .slide-text h3 {
+      font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 12px;
+    }
+    .slide-text p { color: var(--muted); line-height: 1.7; }
+    .slide-step {
+      display: inline-block;
+      background: var(--green); color: #000;
+      font-size: 0.75rem; font-weight: 800;
+      padding: 4px 10px; border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .slide-controls {
+      display: flex; justify-content: center; gap: 8px;
+      padding: 20px;
+    }
+    .slide-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--border); border: none; cursor: pointer;
+      transition: background 0.3s;
+    }
+    .slide-dot.active { background: var(--green); }
+    .slide-arrows {
+      position: absolute; top: 50%; width: 100%;
+      display: flex; justify-content: space-between;
+      padding: 0 16px; transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .slide-arrow {
+      pointer-events: auto;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+      color: #fff; width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 1.2rem;
+      transition: background 0.2s;
+    }
+    .slide-arrow:hover { background: rgba(255,255,255,0.15); }
+
+    /* MOCKUP ELEMENTS */
+    .mock-gauge {
+      width: 120px; height: 120px; border-radius: 50%;
+      border: 6px solid var(--border); border-top-color: var(--green);
+      border-right-color: var(--green);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .mock-gauge span { font-size: 2rem; font-weight: 800; color: #fff; }
+    .mock-metric {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .mock-metric-name { font-size: 0.85rem; color: var(--muted); }
+    .mock-metric-val { font-size: 1rem; font-weight: 700; color: #fff; }
+    .mock-bar {
+      height: 6px; border-radius: 3px; background: var(--border); margin-top: 6px;
+    }
+    .mock-bar-fill {
+      height: 100%; border-radius: 3px; background: var(--green);
+    }
+    .mock-rec {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px;
+    }
+    .mock-rec-title { font-size: 0.85rem; font-weight: 700; color: #fff; }
+    .mock-rec-body { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .mock-priority {
+      display: inline-block; font-size: 0.65rem; font-weight: 800;
+      padding: 2px 6px; border-radius: 4px; margin-bottom: 6px;
+    }
+    .p-high { background: rgba(248,113,113,0.2); color: var(--red); }
+    .p-med { background: rgba(250,204,21,0.2); color: var(--yellow); }
+    .mock-drill {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 8px;
+    }
+    .mock-drill-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: rgba(74,222,128,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .mock-drill-name { font-size: 0.85rem; font-weight: 600; color: #fff; }
+    .mock-drill-meta { font-size: 0.75rem; color: var(--muted); }
+
+    /* HOW IT WORKS */
+    .how-it-works {
+      max-width: 900px; margin: 0 auto;
+      padding: 100px 24px;
+    }
+    .steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+      margin-top: 48px;
+    }
+    .step {
+      text-align: center; padding: 24px;
+    }
+    .step-num {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--green); color: #000;
+      font-weight: 800; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .step h3 { font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .step p { font-size: 0.9rem; color: var(--muted); }
+
+    /* CTA */
+    .cta-section {
+      text-align: center;
+      padding: 100px 24px;
+      position: relative;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(74,222,128,0.06) 0%, transparent 60%);
+    }
+    .cta-section h2 {
+      font-size: 2.5rem; font-weight: 800; color: #fff;
+      margin-bottom: 16px; position: relative;
+    }
+    .cta-section p {
+      color: var(--muted); font-size: 1.1rem; margin-bottom: 32px; position: relative;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 24px;
+      text-align: center;
+    }
+    .footer-links {
+      display: flex; justify-content: center; gap: 24px; margin-bottom: 16px;
+    }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; }
+    .footer-links a:hover { color: var(--green); }
+    .footer-copy { color: #444; font-size: 0.8rem; }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .hero-content { grid-template-columns: 1fr; text-align: center; }
+      .hero-text h1 { font-size: 2.5rem; }
+      .hero-text p { margin: 0 auto 32px; }
+      .hero-phone { order: -1; }
+      .phone-frame { width: 220px; }
+      .stats-inner { grid-template-columns: repeat(2, 1fr); }
+      .features-grid { grid-template-columns: 1fr; }
+      .slide.active { grid-template-columns: 1fr; padding: 32px 24px; min-height: auto; }
+      .slide-visual { order: -1; }
+      .steps { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-brand">
+    <img src="images/icon.png" alt="SwingIQ icon" />
+    SwingIQ
+  </a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#demo">Demo</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <h1>Your AI<br/><span>Tennis Coach</span></h1>
+      <p>Record your swing. Get instant biomechanical feedback powered by Apple Vision AI. No server uploads, no waiting &mdash; everything runs on your iPhone.</p>
+      <a href="https://apps.apple.com/app/swingiq" class="hero-cta">
+        Download on the App Store
+      </a>
+    </div>
+    <div class="hero-phone">
+      <div class="phone-frame">
+        <img src="images/home.png" alt="SwingIQ app home screen" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div>
+      <div class="stat-num">4</div>
+      <div class="stat-label">Stroke Types</div>
+    </div>
+    <div>
+      <div class="stat-num">15</div>
+      <div class="stat-label">Body Joints Tracked</div>
+    </div>
+    <div>
+      <div class="stat-num">100%</div>
+      <div class="stat-label">On-Device Processing</div>
+    </div>
+    <div>
+      <div class="stat-num">0</div>
+      <div class="stat-label">Data Uploaded</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-header">
+    <h2>Everything you need to improve</h2>
+    <p>Professional-grade stroke analysis in your pocket.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(74,222,128,0.12);">&#127934;</div>
+      <h3>Stroke Analysis</h3>
+      <p>Analyze forehand, backhand, serve, and volley with biomechanical precision. Measure elbow angle, knee flexion, trunk rotation, and contact height.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(96,165,250,0.12);">&#128202;</div>
+      <h3>Form Scoring</h3>
+      <p>Get a 0&ndash;100 form score for every stroke with benchmarks against ATP/WTA tour averages. Track your improvement over time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(250,204,21,0.12);">&#128161;</div>
+      <h3>AI Coaching</h3>
+      <p>Receive personalized recommendations with priority rankings. Each tip includes a targeted drill so you know exactly what to practice.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(248,113,113,0.12);">&#128247;</div>
+      <h3>Contact Frame Overlay</h3>
+      <p>See your skeleton pose at the moment of ball contact. Visualize exactly where your body is relative to ideal positions.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(168,85,247,0.12);">&#128170;</div>
+      <h3>Drill Library</h3>
+      <p>Access curated drills that target your specific weaknesses. Complete daily missions to build a practice streak.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(74,222,128,0.12);">&#128274;</div>
+      <h3>Privacy First</h3>
+      <p>All analysis runs on your iPhone using Apple Vision. Your video never leaves your device. No accounts required.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="demo" id="demo">
+  <div class="demo-inner">
+    <div class="section-header">
+      <h2>See it in action</h2>
+      <p>From recording to coaching recommendations in under 30 seconds.</p>
+    </div>
+
+    <div class="slideshow">
+      <!-- Slide 1: Record -->
+      <div class="slide active">
+        <div class="slide-text">
+          <span class="slide-step">STEP 1</span>
+          <h3>Record or upload your swing</h3>
+          <p>Use your iPhone camera to record a stroke from the side, or pick an existing video from your library. A 15&ndash;30 second clip works best. SwingIQ supports forehand, backhand, serve, and volley.</p>
+        </div>
+        <div class="slide-visual">
+          <div class="slide-mockup">
+            <div style="text-align:center;margin-bottom:16px;">
+              <div style="font-size:2.5rem;">&#127934;</div>
+              <div style="font-size:0.9rem;font-weight:700;color:#fff;margin-top:8px;">Select Stroke Type</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div style="background:rgba(74,222,128,0.15);border:1px solid var(--green);border-radius:10px;padding:12px;text-align:center;">
+                <div style="font-size:1.2rem;">&#127934;</div>
+                <div style="font-size:0.75rem;color:var(--green);font-weight:700;">Forehand</div>
+              </div>
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;">
+                <div style="font-size:1.2rem;">&#127939;</div>
+                <div style="font-size:0.75rem;color:var(--muted);">Backhand</div>
+              </div>
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;">
+                <div style="font-size:1.2rem;">&#9917;</div>
+                <div style="font-size:0.75rem;color:var(--muted);">Serve</div>
+              </div>
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;">
+                <div style="font-size:1.2rem;">&#9889;</div>
+                <div style="font-size:0.75rem;color:var(--muted);">Volley</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Analysis -->
+      <div class="slide">
+        <div class="slide-text">
+          <span class="slide-step">STEP 2</span>
+          <h3>AI analyzes your biomechanics</h3>
+          <p>SwingIQ samples your video at 4 fps, detects 15 body joints per frame using Apple Vision, and measures key angles throughout your swing. It identifies the contact frame and scores your technique.</p>
+        </div>
+        <div class="slide-visual">
+          <div class="slide-mockup">
+            <div class="mock-gauge">
+              <span>78</span>
+            </div>
+            <div style="text-align:center;font-size:0.85rem;color:var(--muted);margin-bottom:16px;">FORM SCORE</div>
+            <div class="mock-metric">
+              <span class="mock-metric-name">Elbow Angle</span>
+              <span class="mock-metric-val">162&deg;</span>
+            </div>
+            <div class="mock-bar"><div class="mock-bar-fill" style="width:85%;"></div></div>
+            <div class="mock-metric" style="margin-top:12px;">
+              <span class="mock-metric-name">Knee Flexion</span>
+              <span class="mock-metric-val">138&deg;</span>
+            </div>
+            <div class="mock-bar"><div class="mock-bar-fill" style="width:72%;"></div></div>
+            <div class="mock-metric" style="margin-top:12px;">
+              <span class="mock-metric-name">Trunk Rotation</span>
+              <span class="mock-metric-val">45&deg;</span>
+            </div>
+            <div class="mock-bar"><div class="mock-bar-fill" style="width:65%;background:var(--yellow);"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Recommendations -->
+      <div class="slide">
+        <div class="slide-text">
+          <span class="slide-step">STEP 3</span>
+          <h3>Get coaching recommendations</h3>
+          <p>Receive prioritized, actionable coaching tips based on your specific swing data. Each recommendation links to the exact video frame where the issue occurs, plus a targeted drill to fix it.</p>
+        </div>
+        <div class="slide-visual">
+          <div class="slide-mockup">
+            <div class="mock-rec">
+              <span class="mock-priority p-high">PRIORITY 1</span>
+              <div class="mock-rec-title">Extend elbow at contact</div>
+              <div class="mock-rec-body">Your arm is bent 15&deg; past optimal. Focus on full extension through the hitting zone.</div>
+            </div>
+            <div class="mock-rec">
+              <span class="mock-priority p-med">PRIORITY 2</span>
+              <div class="mock-rec-title">Increase trunk rotation</div>
+              <div class="mock-rec-body">Engage your core earlier in the kinetic chain for more power and consistency.</div>
+            </div>
+            <div class="mock-rec">
+              <span class="mock-priority p-med">PRIORITY 3</span>
+              <div class="mock-rec-title">Lower contact height</div>
+              <div class="mock-rec-body">Contact point is 8% above optimal. Let the ball drop slightly before striking.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: Practice -->
+      <div class="slide">
+        <div class="slide-text">
+          <span class="slide-step">STEP 4</span>
+          <h3>Practice with targeted drills</h3>
+          <p>SwingIQ prescribes a daily drill based on your biggest weakness. Complete it, then analyze a new session to track your progress. Build a practice streak and watch your scores climb.</p>
+        </div>
+        <div class="slide-visual">
+          <div class="slide-mockup">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:12px;">TODAY'S MISSION</div>
+            <div class="mock-drill">
+              <div class="mock-drill-icon">&#127939;</div>
+              <div>
+                <div class="mock-drill-name">Shadow Swing &mdash; Elbow Target</div>
+                <div class="mock-drill-meta">Elbow Extension &middot; 10 min</div>
+              </div>
+            </div>
+            <div class="mock-drill">
+              <div class="mock-drill-icon">&#129488;</div>
+              <div>
+                <div class="mock-drill-name">Band Rotation Drill</div>
+                <div class="mock-drill-meta">Trunk Rotation &middot; 12 min</div>
+              </div>
+            </div>
+            <div class="mock-drill">
+              <div class="mock-drill-icon">&#128170;</div>
+              <div>
+                <div class="mock-drill-name">Sit and Swing</div>
+                <div class="mock-drill-meta">Knee Drive &middot; 15 min</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-arrows">
+        <button class="slide-arrow" onclick="changeSlide(-1)">&larr;</button>
+        <button class="slide-arrow" onclick="changeSlide(1)">&rarr;</button>
+      </div>
+      <div class="slide-controls">
+        <button class="slide-dot active" onclick="goToSlide(0)"></button>
+        <button class="slide-dot" onclick="goToSlide(1)"></button>
+        <button class="slide-dot" onclick="goToSlide(2)"></button>
+        <button class="slide-dot" onclick="goToSlide(3)"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how-it-works">
+  <div class="section-header">
+    <h2>How it works</h2>
+    <p>Three steps to better tennis.</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Record</h3>
+      <p>Film your stroke from the side with your full body visible. 15&ndash;30 seconds is all you need.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Analyze</h3>
+      <p>SwingIQ detects your body pose in every frame and measures angles, timing, and positioning.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Improve</h3>
+      <p>Follow your personalized coaching recommendations and targeted drills. Re-analyze to track progress.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Start improving today</h2>
+  <p>Free to download. Analyze your first stroke in under a minute.</p>
+  <a href="https://apps.apple.com/app/swingiq" class="hero-cta" style="position:relative;">
+    Download SwingIQ
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Use</a>
+    <a href="mailto:mike2015001@gmail.com">Contact</a>
+  </div>
+  <div class="footer-copy">&copy; 2026 SwingIQ. All analysis runs on your device.</div>
+</footer>
+
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.slide-dot');
+let autoTimer;
+
+function goToSlide(n) {
+  slides[currentSlide].classList.remove('active');
+  dots[currentSlide].classList.remove('active');
+  currentSlide = (n + slides.length) % slides.length;
+  slides[currentSlide].classList.add('active');
+  dots[currentSlide].classList.add('active');
+  resetTimer();
+}
+
+function changeSlide(dir) {
+  goToSlide(currentSlide + dir);
+}
+
+function resetTimer() {
+  clearInterval(autoTimer);
+  autoTimer = setInterval(() => changeSlide(1), 5000);
+}
+
+resetTimer();
+</script>
+
+</body>
+</html>
